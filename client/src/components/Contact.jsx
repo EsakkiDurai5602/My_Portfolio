@@ -63,6 +63,12 @@ const Contact = () => {
         body: JSON.stringify(formData)
       });
 
+      // Check if response is JSON to prevent "Unexpected token '<'" parsing crash
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        throw new Error('Could not connect to the backend server. The backend API is not hosted or not reachable.');
+      }
+
       const data = await response.json();
 
       if (!response.ok) {

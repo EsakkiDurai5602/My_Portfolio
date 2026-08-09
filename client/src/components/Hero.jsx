@@ -71,7 +71,7 @@ const Hero = () => {
               </button>
 
               <a
-                href="/resume/Esakki_Durai_Resume.pdf"
+                href={`${import.meta.env.BASE_URL}resume/Esakki_Durai_Resume.pdf`}
                 download="Esakki_Durai_Resume.pdf"
                 className="inline-flex items-center space-x-1.5 text-slate-600 hover:text-primary-600 dark:text-slate-300 dark:hover:text-primary-400 font-bold px-4 py-3 rounded-lg border border-transparent hover:border-gray-200 dark:hover:border-dark-border bg-transparent transition-all text-base sm:text-lg"
               >

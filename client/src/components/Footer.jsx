@@ -45,7 +45,7 @@ const Footer = () => {
               </button>
 
               <a
-                href="/resume/Esakki_Durai_Resume.pdf"
+                href={`${import.meta.env.BASE_URL}resume/Esakki_Durai_Resume.pdf`}
                 download="Esakki_Durai_Resume.pdf"
                 className="inline-flex items-center space-x-2 border border-slate-400 hover:border-white hover:text-white text-slate-200 font-bold px-7 py-3.5 rounded-lg transition-colors text-base sm:text-lg"
               >
