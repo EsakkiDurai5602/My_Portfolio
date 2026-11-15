@@ -1,8 +1,8 @@
 export const portfolioData = {
   personal: {
     name: 'Esakki Durai',
-    title: 'Java Backend Developer | Spring Boot Developer | MERN Stack Developer',
-    subTitle: 'Aspiring Software Engineer',
+    title: 'Full Stack Software Developer | Java Backend Developer | Spring Boot Developer',
+    subTitle: 'BCA Student graduating in 2027',
     location: 'Coimbatore, Tamil Nadu, India',
     email: 'esakkidurai5600@gmail.com',
     phone: '+91 8610267218',
@@ -11,8 +11,8 @@ export const portfolioData = {
     linkedinUrl: 'https://www.linkedin.com/in/esakki-durai-s',
     leetcodeUrl: 'https://leetcode.com/u/esakki_durai_',
     leetcodeUsername: 'esakki_durai_',
-    bio: 'Computer Science student and aspiring software engineer passionate about building scalable backend systems, REST APIs, secure applications, and modern full-stack web applications using Java, Spring Boot, React, and Node.js.',
-    about: 'I am a Computer Science undergraduate focused on software development and backend engineering. My core interests lie in Java development, building robust APIs using Spring Boot, securing endpoints, and designing database schemas with SQL/NoSQL. I actively practice Data Structures and Algorithms and build practical, real-world projects to strengthen my development skills. I aim to apply my technical skillset to help build high-performance backend systems and complete full-stack MERN projects.'
+    bio: 'BCA student and full-stack developer focused on Java backend engineering, REST APIs, secure application design, and practical cloud deployment using Spring Boot, React.js, AWS, Docker, and Linux.',
+    about: 'I am a BCA student at Rathinam Global University, graduating in 2027, with a strong interest in backend engineering and full-stack development. My core strengths include Java and Spring Boot development, building REST APIs, integrating databases, and deploying applications on AWS EC2 with Docker. I have also worked on a MERN Stack internship, and I consistently strengthen my problem-solving ability by solving 350+ LeetCode problems in Java. I am actively looking for entry-level Software Developer, SDE-1, Java Backend Developer, or Full Stack Developer opportunities.'
   },
   
   skills: [
@@ -21,12 +21,12 @@ export const portfolioData = {
       items: ['Java', 'JavaScript', 'SQL', 'Python']
     },
     {
-      category: 'Backend Development',
-      items: ['Spring Boot', 'Spring Security', 'Spring Data JPA', 'Hibernate', 'Node.js', 'Express.js', 'REST APIs', 'JWT', 'MVC']
+      category: 'Frontend Development',
+      items: ['HTML', 'CSS', 'React.js', 'React Router', 'Vite', 'Bootstrap', 'Tailwind CSS']
     },
     {
-      category: 'Frontend Development',
-      items: ['React.js', 'React Router', 'Vite', 'Bootstrap', 'Tailwind CSS', 'HTML', 'CSS']
+      category: 'Backend Development',
+      items: ['Spring Boot', 'Spring Security', 'Spring Data JPA', 'Hibernate', 'Node.js', 'Express.js', 'REST APIs', 'JWT Authentication', 'MVC']
     },
     {
       category: 'Database Systems',
@@ -42,7 +42,7 @@ export const portfolioData = {
     },
     {
       category: 'Core CS Concepts',
-      items: ['OOP', 'Data Structures & Algorithms (DSA)', 'RESTful API Design', 'Exception Handling', 'Validation', 'Agile/SDLC']
+      items: ['OOP', 'DSA', 'DBMS', 'REST API Design', 'Exception Handling', 'Validation', 'Authentication and Authorization']
     }
   ],
 
@@ -52,18 +52,18 @@ export const portfolioData = {
     period: 'May 2026 – Jul 2026',
     location: 'Remote',
     highlights: [
-      'Developed RESTful APIs using Node.js and Express.js to support core application functionality.',
-      'Implemented JWT-based authentication to secure API endpoints and manage user sessions.',
-      'Designed MongoDB schemas to support scalable, efficient data storage and retrieval.',
-      'Collaborated within Agile development workflows, using Git for version control and team coordination.'
+      'Developed REST APIs using Node.js and Express.js.',
+      'Implemented JWT authentication and authorization for secure application access.',
+      'Designed MongoDB schemas using Mongoose for scalable data management.',
+      'Integrated frontend and backend functionality while collaborating using Git and GitHub.'
     ]
   },
 
   coding: {
-    problemsSolved: '200+',
+    problemsSolved: '350+',
     platform: 'LeetCode',
     username: 'esakki_durai_',
-    skillsHighlighted: ['Arrays', 'Strings', 'Linked Lists', 'Trees', 'Searching & Sorting', 'HashMap', 'Complexity Analysis']
+    skillsHighlighted: ['Arrays', 'Strings', 'Sliding Window', 'Binary Search', 'Recursion', 'Dynamic Programming', 'Stacks and Queues', 'Linked Lists', 'Trees']
   },
 
   education: [
@@ -95,19 +95,24 @@ export const portfolioData = {
 
   certifications: [
     {
-      title: 'Java (Basic)',
-      issuer: 'HackerRank',
-      date: 'Jul 2026'
-    },
-    {
       title: 'Data Structures and Algorithms using Java',
       issuer: 'Infosys Springboard',
       date: 'Apr 2026'
     },
     {
+      title: 'AWS Cloud Practitioner Essentials',
+      issuer: 'AWS Training and Certification',
+      date: 'Mar 2026'
+    },
+    {
       title: 'SQL Pro: AI-Powered Querying',
       issuer: 'Sunstone School of Technology',
       date: 'Apr 2026'
+    },
+    {
+      title: 'Java (Basic)',
+      issuer: 'HackerRank',
+      date: 'Jul 2026'
     },
     {
       title: 'Career Edge – IT Primer',

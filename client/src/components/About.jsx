@@ -20,7 +20,7 @@ const About = () => {
     {
       icon: <Code2 className="h-6 w-6 text-indigo-500" />,
       label: 'Goal',
-      value: 'Aspiring Software Engineer'
+      value: 'Entry-Level Developer'
     }
   ];
 
@@ -77,10 +77,10 @@ const About = () => {
             <div className="space-y-4 text-slate-655 dark:text-slate-350 leading-relaxed text-base sm:text-lg">
               <p>{about}</p>
               <p>
-                Currently, I am expanding my skills in backend enterprise systems, exploring the internals of the <strong>Spring Framework</strong> (including Spring Security filters, Spring Data JPA optimizations, and database transaction safety with <code>@Transactional</code> annotations).
+                I am currently strengthening my backend engineering foundation through practical implementation of <strong>Spring Boot</strong>, <strong>Spring Security</strong>, <strong>REST APIs</strong>, and database transaction safety patterns such as <code>@Transactional</code>, while also building full-stack features with React.js and cloud deployment practices using AWS EC2 and Docker.
               </p>
               <p>
-                I actively practice problem solving using Data Structures and Algorithms on platforms like LeetCode. This rigorous preparation helps me design efficient, memory-optimized algorithms and write cleaner object-oriented code.
+                I actively solve Data Structures and Algorithms problems on LeetCode in Java, with a focus on arrays, strings, recursion, binary search, stacks, trees, and dynamic programming to improve my analytical thinking and coding fluency for real-world software engineering roles.
               </p>
             </div>
 

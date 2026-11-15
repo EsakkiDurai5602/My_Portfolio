@@ -45,12 +45,12 @@ const Hero = () => {
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight">
               <span className="block text-slate-900 dark:text-white">Esakki Durai</span>
               <span className="block text-primary-600 dark:text-primary-400 text-2xl sm:text-3xl lg:text-4xl mt-4 font-semibold leading-tight">
-                Java Backend Developer | Spring Boot Developer | MERN Stack Developer
+                Full Stack Software Developer | Java Backend Developer | Spring Boot Developer
               </span>
             </h1>
 
             <p className="max-w-2xl text-lg sm:text-xl text-slate-655 dark:text-slate-350 leading-relaxed mx-auto md:mx-0">
-              Computer Science student and aspiring software engineer passionate about building secure, scalable backend systems, REST APIs, database schemas, and modern full-stack web applications.
+              BCA student and backend-focused full-stack developer building secure REST APIs, scalable Java applications, database-driven systems, and cloud-ready web products for real-world business needs.
             </p>
 
             {/* CTAs */}
