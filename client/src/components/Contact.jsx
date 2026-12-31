@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import {
   AlertCircle,
   CheckCircle2,
-  ExternalLink,
   Github,
   Linkedin,
   Loader2,
@@ -11,7 +10,6 @@ import {
   MapPin,
   RotateCcw,
   Send,
-  ShieldCheck,
 } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
 import { BrandMark } from './TechIcons';
@@ -147,10 +145,6 @@ const Contact = () => {
         : 'border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700/80 dark:focus:border-cyan-400 dark:focus:ring-cyan-400/20'
     } outline-none`;
 
-  const mailtoHref = `mailto:${email}?subject=${encodeURIComponent(
-    formData.subject.trim() || 'Portfolio Inquiry'
-  )}`;
-
   return (
     <section
       id="contact"
@@ -284,13 +278,6 @@ const Contact = () => {
                   </div>
                 </div>
               </div>
-            </div>
-
-            <div className="flex items-start gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-4 text-xs sm:text-sm text-emerald-900 dark:border-emerald-500/20 dark:bg-emerald-950/25 dark:text-emerald-200">
-              <ShieldCheck className="h-5 w-5 flex-shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
-              <p className="leading-relaxed">
-                <strong>Serverless AWS Pipeline:</strong> Zero exposed API keys or always-on servers. Submissions are validated server-side by AWS Lambda and delivered through Amazon SES with Reply-To set to your email.
-              </p>
             </div>
           </motion.div>
 
@@ -489,11 +476,11 @@ const Contact = () => {
                 </div>
               )}
 
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
+              <div className="pt-2">
                 <button
                   type="submit"
                   disabled={submitState.loading}
-                  className="btn-primary min-h-[48px] flex-1 disabled:opacity-65 disabled:cursor-not-allowed"
+                  className="btn-primary min-h-[48px] w-full disabled:opacity-65 disabled:cursor-not-allowed"
                 >
                   {submitState.loading ? (
                     <>
@@ -507,15 +494,6 @@ const Contact = () => {
                     </>
                   )}
                 </button>
-
-                <a
-                  href={mailtoHref}
-                  className="btn-secondary min-h-[48px] px-4 text-sm whitespace-nowrap"
-                >
-                  <Mail className="h-4 w-4 text-blue-600 dark:text-cyan-400" />
-                  <span>Email Directly</span>
-                  <ExternalLink className="h-3.5 w-3.5 opacity-70" />
-                </a>
               </div>
             </form>
           </motion.div>
