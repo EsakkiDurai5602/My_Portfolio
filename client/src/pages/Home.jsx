@@ -1,29 +1,28 @@
-import React from 'react';
 import Hero from '../components/Hero';
 import About from '../components/About';
-import Experience from '../components/Experience';
 import Skills from '../components/Skills';
 import Projects from '../components/Projects';
-import Coding from '../components/Coding';
-import Education from '../components/Education';
-import Certifications from '../components/Certifications';
-import GitHubSection from '../components/GitHubSection';
+import ExperienceEducation from '../components/ExperienceEducation';
+import Achievements from '../components/Achievements';
 import Contact from '../components/Contact';
 
-const Home = () => {
+const Home = ({ onDownloadResume, isDownloadingResume }) => {
   return (
-    <div className="fade-in">
-      <Hero />
-      <About />
-      <Experience />
+    <>
+      <Hero
+        onDownloadResume={onDownloadResume}
+        isDownloadingResume={isDownloadingResume}
+      />
+      <About
+        onDownloadResume={onDownloadResume}
+        isDownloadingResume={isDownloadingResume}
+      />
       <Skills />
       <Projects />
-      <Coding />
-      <Education />
-      <Certifications />
-      <GitHubSection />
+      <ExperienceEducation />
+      <Achievements />
       <Contact />
-    </div>
+    </>
   );
 };
 

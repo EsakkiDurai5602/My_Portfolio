@@ -1,0 +1,328 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Esakki Durai Portfolio Serverless Platform — Two completely independent
+  AWS Lambda services (Contact Email via SES & Resume Download via private S3)
+  behind a shared Amazon API Gateway HTTP API.
+
+Parameters:
+  AllowedOrigins:
+    Type: CommaDelimitedList
+    Default: 'https://esakkidurai5602.github.io,http://localhost:5173'
+    Description: Exact allowed CORS origins for the portfolio frontend (no wildcard).
+  SenderEmail:
+    Type: String
+    Default: 'esakkidurai5600@gmail.com'
+    Description: Verified Amazon SES sender identity.
+  RecipientEmail:
+    Type: String
+    Default: 'esakkidurai5600@gmail.com'
+    Description: Destination inbox for portfolio contact submissions.
+  ResumeObjectKey:
+    Type: String
+    Default: 'resume/Esakki_Durai_Resume.pdf'
+    Description: Private S3 object key for the latest resume PDF.
+  ResumeBucketName:
+    Type: String
+    Default: 'esakki-portfolio-resume-347347684472'
+    Description: Globally unique name for the dedicated private resume S3 bucket.
+  PresignedUrlTtlSeconds:
+    Type: Number
+    Default: 60
+    MinValue: 30
+    MaxValue: 300
+    Description: Short-lived presigned URL expiration time in seconds.
+  AppEnvironment:
+    Type: String
+    Default: 'production'
+    AllowedValues: [production, staging, dev]
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures:
+      - arm64
+    MemorySize: 256
+    Timeout: 10
+    Tracing: Active
+
+Resources:
+  # ==========================================================
+  # SHARED AMAZON API GATEWAY HTTP API (Separate Routes)
+  # ==========================================================
+  PortfolioHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Name: esakki-portfolio-api
+      Description: HTTP API exposing independent /contact and /resume routes for Esakki Durai portfolio
+      CorsConfiguration:
+        AllowOrigins: !Ref AllowedOrigins
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+          - Accept
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 10
+        ThrottlingRateLimit: 5
+      RouteSettings:
+        'POST /contact':
+          ThrottlingBurstLimit: 5
+          ThrottlingRateLimit: 2
+        'GET /resume':
+          ThrottlingBurstLimit: 10
+          ThrottlingRateLimit: 5
+      AccessLogSettings:
+        DestinationArn: !GetAtt ApiAccessLogGroup.Arn
+        Format: '{"requestId":"$context.requestId","ip":"$context.identity.sourceIp","method":"$context.httpMethod","route":"$context.routeKey","status":"$context.status","latencyMs":"$context.responseLatency","time":"$context.requestTime"}'
+
+  ApiAccessLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/apigateway/esakki-portfolio-api
+      RetentionInDays: 14
+
+  # ==========================================================
+  # SERVICE 1: INDEPENDENT CONTACT EMAIL SERVICE (SES)
+  # ==========================================================
+  ContactLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/esakki-portfolio-contact-handler
+      RetentionInDays: 14
+
+  ContactExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: esakki-portfolio-contact-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ContactLeastPrivilegePolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: AllowOwnCloudWatchLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub '${ContactLogGroup.Arn}:*'
+              - Sid: AllowSesSendOnlyVerifiedIdentity
+                Effect: Allow
+                Action:
+                  - ses:SendEmail
+                  - ses:SendRawEmail
+                Resource:
+                  - !Sub 'arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${SenderEmail}'
+                  - !Sub 'arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${RecipientEmail}'
+              - Sid: AllowXRayWrite
+                Effect: Allow
+                Action:
+                  - xray:PutTraceSegments
+                  - xray:PutTelemetryRecords
+                Resource: '*'
+
+  ContactFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: ContactLogGroup
+    Properties:
+      FunctionName: esakki-portfolio-contact-handler
+      Description: Independent contact form validation and Amazon SES email delivery service
+      CodeUri: contact-service/
+      Handler: handler.handler
+      Role: !GetAtt ContactExecutionRole.Arn
+      Environment:
+        Variables:
+          SENDER_EMAIL: !Ref SenderEmail
+          RECIPIENT_EMAIL: !Ref RecipientEmail
+          ALLOWED_ORIGINS: !Join [',', !Ref AllowedOrigins]
+          APP_ENV: !Ref AppEnvironment
+          MAX_BODY_BYTES: '16384'
+          RATE_LIMIT_MAX_REQUESTS: '5'
+          RATE_LIMIT_WINDOW_MS: '600000'
+      Events:
+        ContactPost:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PortfolioHttpApi
+            Path: /contact
+            Method: POST
+
+  ContactErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: esakki-portfolio-contact-errors
+      AlarmDescription: Triggers when the portfolio contact Lambda emits execution errors
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ContactFunction
+
+  # ==========================================================
+  # SERVICE 2: INDEPENDENT RESUME DOWNLOAD SERVICE (PRIVATE S3)
+  # ==========================================================
+  ResumeBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Ref ResumeBucketName
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      VersioningConfiguration:
+        Status: Enabled
+
+  ResumeBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ResumeBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: EnforceHttpsOnlyTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt ResumeBucket.Arn
+              - !Sub '${ResumeBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+
+  ResumeLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/esakki-portfolio-resume-handler
+      RetentionInDays: 14
+
+  ResumeExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: esakki-portfolio-resume-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ResumeLeastPrivilegePolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: AllowOwnCloudWatchLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub '${ResumeLogGroup.Arn}:*'
+              - Sid: AllowGetResumeObjectOnly
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                Resource: !Sub 'arn:aws:s3:::${ResumeBucketName}/${ResumeObjectKey}'
+              - Sid: AllowXRayWrite
+                Effect: Allow
+                Action:
+                  - xray:PutTraceSegments
+                  - xray:PutTelemetryRecords
+                Resource: '*'
+
+  ResumeDownloadFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: ResumeLogGroup
+    Properties:
+      FunctionName: esakki-portfolio-resume-handler
+      Description: Independent short-lived S3 presigned URL generator for private resume PDF downloads
+      CodeUri: resume-service/
+      Handler: handler.handler
+      Role: !GetAtt ResumeExecutionRole.Arn
+      Environment:
+        Variables:
+          RESUME_BUCKET_NAME: !Ref ResumeBucket
+          RESUME_OBJECT_KEY: !Ref ResumeObjectKey
+          RESUME_DOWNLOAD_FILENAME: 'Esakki_Durai_Resume.pdf'
+          PRESIGNED_URL_TTL_SECONDS: !Ref PresignedUrlTtlSeconds
+          ALLOWED_ORIGINS: !Join [',', !Ref AllowedOrigins]
+          APP_ENV: !Ref AppEnvironment
+      Events:
+        ResumeGet:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PortfolioHttpApi
+            Path: /resume
+            Method: GET
+
+  ResumeErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: esakki-portfolio-resume-errors
+      AlarmDescription: Triggers when the portfolio resume Lambda emits execution errors
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ResumeDownloadFunction
+
+Outputs:
+  ApiEndpoint:
+    Description: Base HTTPS URL of the portfolio API Gateway HTTP API
+    Value: !Sub 'https://${PortfolioHttpApi}.execute-api.${AWS::Region}.amazonaws.com'
+  ContactEndpoint:
+    Description: Contact submission endpoint (POST)
+    Value: !Sub 'https://${PortfolioHttpApi}.execute-api.${AWS::Region}.amazonaws.com/contact'
+  ResumeEndpoint:
+    Description: Resume presigned download endpoint (GET)
+    Value: !Sub 'https://${PortfolioHttpApi}.execute-api.${AWS::Region}.amazonaws.com/resume'
+  ResumeBucketName:
+    Description: Private S3 bucket storing the resume PDF
+    Value: !Ref ResumeBucket
+  ResumeObjectKey:
+    Description: Object key of the latest resume PDF inside the private bucket
+    Value: !Ref ResumeObjectKey
+  ContactFunctionName:
+    Description: Independent contact Lambda function name
+    Value: !Ref ContactFunction
+  ResumeFunctionName:
+    Description: Independent resume download Lambda function name
+    Value: !Ref ResumeDownloadFunction
+  ContactLogGroupName:
+    Description: CloudWatch log group for the contact service
+    Value: !Ref ContactLogGroup
+  ResumeLogGroupName:
+    Description: CloudWatch log group for the resume download service
+    Value: !Ref ResumeLogGroup

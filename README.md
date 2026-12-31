@@ -1,161 +1,68 @@
-# Professional Developer Portfolio (MERN Stack)
+# Esakki Durai — Developer Portfolio & AWS Serverless Backend
 
-A recruiter-friendly, modern, premium developer portfolio website designed for **Esakki Durai**, representing his capabilities as an aspiring Software Engineer, Java Backend Developer, and MERN Stack Developer.
+Personal developer portfolio for **Esakki Durai** (BCA Candidate, Expected 2027 · Rathinam Global University), redesigned with a bright ice-blue/electric-blue/violet default light theme, matching midnight-navy dark mode, all verified original GitHub projects, and two independent AWS serverless services for Contact Email and Resume Downloads.
 
----
-
-## 🌟 Key Features
-
-1. **Professional Landing & Branding**: Immediate high-impact intro highlighting Java, Spring Boot, and MERN stack skillsets.
-2. **Work Experience Card**: Displays the MERN stack development internship at CodingBlocks.
-3. **Structured Technical Skills**: Categorized badge panels detailing programming languages, databases, cloud platforms, and developer tooling.
-4. **Project Deep-Dive Pages**: Individual pages for projects (`/project/:id`) mapping:
-   - Problem Statement vs. Implemented Solution.
-   - Architectural layout and key highlights.
-   - Core challenges faced and lessons learned.
-   - Dedicated database consistency highlight for the **Internet Banking project**, explaining the use of Spring Framework's `@Transactional` annotation.
-5. **Coding & Problem Solving**: Spotlights **200+ LeetCode problems solved** with direct profile links.
-6. **Academic Timeline**: Details BCA undergraduate study at Rathinam Global University, alongside secondary academic details.
-7. **Certifications Showcase**: Logs validated credentials from HackerRank, Infosys Springboard, Sunstone, and TCS iON.
-8. **Dynamic GitHub Activity Showcase**: Communicates with the GitHub API to fetch public repositories, featuring an automatic static fallback system if rate-limited.
-9. **Secure AJAX Contact Form**: Express API endpoint storing form submissions in MongoDB. It features server-side input validation, HTML sanitization against XSS, and rate limiting to prevent spam.
-10. **Interactive Theme Switcher**: Persistent dark/light modes synced to `localStorage`, respecting browser system settings.
-11. **Responsive & Accessible Design**: Built with Tailwind CSS, optimized and tested from 320px up to 1440px+ wide layouts.
+**Live Portfolio:** https://esakkidurai5602.github.io/My_Portfolio/
 
 ---
 
-## 📂 Folder Structure
+## Highlights
+
+- **Design System:** Bright Light Mode default (white, ice blue, sky, cyan, subtle lavender) + dedicated Midnight Navy Dark Mode with zero-flash initial load script and `localStorage` persistence.
+- **Verified Profile & Assets:** Reuses Esakki's actual portrait (`client/src/assets/profile.webp`), real live screenshots for **PlaceTrack**, **EdKart**, and **Portfolio Generator**, and clearly labeled CSS visual previews for non-deployed repositories.
+- **Complete Project Showcase (8 Original Projects):** Flagship case studies for **PlaceTrack** and **EdKart**, dynamic category filters (`All Projects`, `Full Stack`, `Backend`, `Cloud & DevOps`, `AI & Machine Learning`, `Academic & Hackathon`, `Frontend`), and deep-dive project pages (`#/project/:id`).
+- **Independent AWS Serverless Services (`aws-portfolio-service/`):**
+  - **Contact Service (`POST /contact`):** `esakki-portfolio-contact-handler` (Node.js 22 ARM64) → Amazon SES → `esakkidurai5600@gmail.com` (`Reply-To`: visitor email).
+  - **Resume Download Service (`GET /resume`):** `esakki-portfolio-resume-handler` (Node.js 22 ARM64) → Private Amazon S3 (`BlockPublicAccess`, SSE-S3 `AES256`, HTTPS-only) → 60-second presigned PDF URL (`Esakki_Durai_Resume.pdf`).
+- **SEO, Performance & Accessibility:** Semantic HTML, Open Graph/Twitter tags with `og-image.png`, WebP optimized media, skip link, keyboard-accessible mobile drawer, and `prefers-reduced-motion` support.
+
+---
+
+## Project Structure
 
 ```text
-portfolio/
-├── client/                      # React Frontend (Vite + Tailwind CSS)
+My_Portfolio/
+├── client/                        # React 18 + Vite + Tailwind CSS frontend (GitHub Pages)
 │   ├── public/
-│   │   └── resume/              # Place Esakki_Durai_Resume.pdf here
+│   │   ├── og-image.png           # Social sharing preview card
+│   │   └── resume/                # Legacy static copy (frontend uses AWS S3 presigned URL)
 │   ├── src/
-│   │   ├── assets/              # Static media (profile.jpg)
-│   │   ├── components/          # Reusable UI sections
-│   │   ├── data/                # Static data models (portfolioData.js)
-│   │   ├── hooks/               # Custom state hooks (useTheme.js)
-│   │   ├── pages/               # Main layout page & ProjectDetails page
-│   │   ├── App.jsx              # Routing & theme config wrapper
-│   │   ├── index.css            # Tailwind directives and custom scrollbars
-│   │   └── main.jsx             # Client entry point
+│   │   ├── assets/
+│   │   │   ├── profile.webp       # Optimized portrait photograph
+│   │   │   └── screenshots/       # Real live captures (PlaceTrack, EdKart, Portfolio Generator)
+│   │   ├── components/            # Navbar, Hero, About, Skills, Projects, ExperienceEducation, Achievements, Contact, Footer, etc.
+│   │   ├── config/api.js          # Public API Gateway endpoint config (zero secrets)
+│   │   ├── data/portfolioData.js  # Verified profile, skills, certifications & all 8 projects
+│   │   ├── hooks/                 # useTheme, useActiveSection, useResumeDownload
+│   │   └── pages/                 # Home & ProjectDetails
+│   ├── eslint.config.js
 │   ├── index.html
-│   ├── tailwind.config.js
-│   ├── postcss.config.js
-│   └── vite.config.js
-│
-├── server/                      # Node.js + Express Backend API
-│   ├── config/                  # DB connection helper
-│   ├── controllers/             # Request handler logic (contact controller)
-│   ├── models/                  # Mongoose models (Contact submission schema)
-│   ├── routes/                  # API endpoints routing
-│   ├── middleware/              # express-rate-limit anti-spam filter
-│   ├── .env.example             # Template for configuration parameters
-│   ├── server.js                # Express entry file
-│   └── package.json
-│
-├── package.json                 # Root script coordinator
-└── README.md
+│   └── vite.config.js             # base: '/My_Portfolio/'
+├── aws-portfolio-service/         # Independent AWS SAM serverless backend
+│   ├── template.yaml              # HTTP API, 2 separate Lambdas/roles/logs/alarms, private S3
+│   ├── samconfig.toml
+│   ├── contact-service/           # POST /contact (SES + validation + spam protection + unit tests)
+│   ├── resume-service/            # GET /resume (private S3 presigned URL + unit tests)
+│   ├── scripts/                   # deploy.ps1, upload-resume.ps1, smoke-test.ps1
+│   └── README.md
+└── .github/workflows/
+    ├── node.js.yml                # CI: Frontend lint/build + AWS service unit tests
+    └── deploy-pages.yml           # Manual GitHub Pages deployment workflow
 ```
 
 ---
 
-## 🛠️ Tech Stack & npm Packages Used
+## Local Development
 
-### Client-side
-- **React.js (v18)** & **Vite**: Rapid hot module replacement (HMR) development and optimized static bundler.
-- **React Router Dom (v6)**: Lightweight routing for project details pages.
-- **Tailwind CSS (v3)** & **PostCSS**: Utility-first CSS compiling optimized layouts and theme layers.
-- **Framer Motion (v11)**: Smooth micro-interactions and scroll-triggered animations.
-- **Lucide React**: Modern, consistent developer icon outlines.
-
-### Server-side
-- **Express.js (v4)**: Minimalist routing framework for contact form API endpoints.
-- **Mongoose (v8)**: Object Data Modeling (ODM) library for MongoDB.
-- **CORS**: Middleware adjusting access control policies between the client and server.
-- **Dotenv**: Environmental variables isolation.
-- **Helmet**: Adds HTTP response headers to defend against basic security vulnerabilities.
-- **Express Rate Limit**: Basic client throttle control to block contact form message flooding.
-- **Nodemon** (Dev): Auto-restarts backend servers on code edits.
-
----
-
-## 🚀 Installation & Local Development Setup
-
-### Prerequisites
-Make sure you have [Node.js](https://nodejs.org/) installed (v18+ recommended) and a local [MongoDB](https://www.mongodb.com/try/download/community) server running.
-
-### 1. Extract and Install Dependencies
-In the root directory, run the installer script:
-```bash
-npm run install-all
-```
-This automatically installs node packages in the root, client, and server folders.
-
-### 2. Configure Environment Variables
-Navigate to the `server/` directory and configure the environment:
-1. Copy `.env.example` to a new file named `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-2. Adjust variables inside `.env` to match your database:
-   - Set `MONGO_URI` to your MongoDB connection string (e.g. `mongodb://127.0.0.1:27017/portfolio` for local, or your Atlas URL).
-   - Verify `CORS_ORIGIN` points to your client port (`http://localhost:5173`).
-
-### 3. Run the Development Environment
-From the root directory, boot both servers concurrently:
-```bash
+```powershell
+# Frontend
+npm run install-client
 npm run dev
+npm run lint
+npm run build
+
+# AWS Serverless Unit Tests
+npm run test:aws
 ```
-- **Vite Client** will run on `http://localhost:5173`.
-- **Express Server** will run on `http://localhost:5000`.
 
----
-
-## 📸 Personalizing Assets
-
-### Adding Your Profile Photo
-The system has already linked the profile photo you uploaded during workspace initialization. It is saved in `client/src/assets/profile.jpg`. If you wish to update this photo:
-- Save your new photo as `profile.jpg` and overwrite the file in `client/src/assets/profile.jpg`.
-
-### Adding Your Resume PDF
-To make the "Download Resume" buttons functional:
-1. Create a file named `Esakki_Durai_Resume.pdf`.
-2. Save it inside `client/public/resume/Esakki_Durai_Resume.pdf`.
-
----
-
-## 🔗 Deployment Guide
-
-### Frontend Deployment (e.g. Vercel, Netlify, or GitHub Pages)
-Because the application uses React Router, we recommend deploying the frontend to **Vercel** or **Netlify** for out-of-the-box SPA redirect support.
-1. Build the static client bundle:
-   ```bash
-   npm run build --prefix client
-   ```
-2. The output directory is `client/dist/`.
-3. If hosting on GitHub Pages, configure Vite with `base: '/<repository-name>/'` and use a fallback `404.html` copy of your `index.html` to handle React Router client side paths.
-
-### Backend Deployment (e.g. Render, Railway, or AWS EC2)
-1. Deploy the `server/` subfolder.
-2. In the hosting platform settings, set up the Environment Variables:
-   - `NODE_ENV=production`
-   - `PORT=8080` (or the host's default port)
-   - `MONGO_URI` = `mongodb+srv://...` (MongoDB Atlas production connection string)
-   - `CORS_ORIGIN` = `https://your-frontend-domain.com`
-
----
-
-## 📂 Git Initial Commit Commands
-To initialize a git repository and push to your GitHub:
-```bash
-git init
-git add .
-git commit -m "Initial portfolio commit"
-git branch -M main
-git remote add origin https://github.com/EsakkiDurai5602/MyPortfolio.git
-git push -u origin main
-```
-*(Replace the origin URL if your repository has a different name).*
-#
+See [aws-portfolio-service/README.md](aws-portfolio-service/README.md) for deployment, resume PDF upload, SES sandbox notes, and cost breakdown.

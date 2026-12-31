@@ -1,0 +1,17 @@
+{
+  "name": "esakki-portfolio-resume-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent AWS Lambda service generating short-lived presigned URLs for private S3 resume PDF downloads",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.750.0",
+    "@aws-sdk/s3-request-presigner": "^3.750.0"
+  }
+}

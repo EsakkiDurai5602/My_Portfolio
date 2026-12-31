@@ -7,6 +7,7 @@ dist/
 build/
 .next/
 out/
+.aws-sam/
 
 # IDE files and workspace settings
 .idea/
@@ -21,13 +22,14 @@ out/
 .DS_Store
 Thumbs.db
 
-# Environmental variables
+# Environment variables & local secrets
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
-.env.production
+*.pem
+*.key
 
 # Logs
 npm-debug.log*
